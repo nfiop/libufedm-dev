@@ -8,13 +8,32 @@
 
 #include "emulated-proxy/sync_queue.h"
 #include <errno.h>
+#include <pthread.h>
 #include <string.h>
 
-void nand_proxy_sync_queue_init(nand_proxy_sync_queue_t *q)
+int nand_proxy_sync_queue_init(nand_proxy_sync_queue_t *q)
 {
+	int ret;
 	q->head = q->tail = 0;
-	pthread_mutex_init(&q->mutex, NULL);
-	pthread_cond_init(&q->cond, NULL);
+	ret = pthread_mutex_init(&q->mutex, NULL);
+	if (ret < 0)
+		goto exit;
+
+	ret = pthread_cond_init(&q->cond, NULL);
+	if (ret < 0)
+		goto destroy_mutex;
+
+	return 0;
+destroy_mutex:
+	pthread_mutex_destroy(&q->mutex);
+exit:
+	return ret;
+}
+
+void nand_proxy_sync_queue_destroy(nand_proxy_sync_queue_t *q)
+{
+	pthread_mutex_destroy(&q->mutex);
+	pthread_cond_destroy(&q->cond);
 }
 
 bool nand_proxy_sync_queue_push(

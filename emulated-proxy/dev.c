@@ -586,6 +586,45 @@ cleanup:
 	return ret;
 }
 
+static int destroy_sync_queues_array(
+    nand_proxy_sync_queue_t *queues_array, size_t count)
+{
+	size_t idx;
+	for (idx = 0; idx < count; idx++) {
+		nand_proxy_sync_queue_destroy(&queues_array[idx]);
+	}
+
+	free(queues_array);
+}
+
+static int create_sync_queues(nand_proxy_sync_queue_t **queues_p, size_t count)
+{
+	size_t idx;
+	int ret;
+
+	nand_proxy_sync_queue_t *arr;
+
+	arr = calloc(count, sizeof(nand_proxy_sync_queue_t));
+	if (!arr) {
+		ret = -ENOMEM;
+		goto exit;
+	}
+
+	for (idx = 0; idx < count; idx++) {
+		ret = nand_proxy_sync_queue_init(&arr[idx]);
+		if (ret < 0)
+			goto destroy_array;
+	}
+
+	*queues_p = arr;
+	return 0;
+
+destroy_array:
+	destroy_sync_queues_array(arr, idx);
+exit:
+	return ret;
+}
+
 int emulated_proxy_device_create_queue_state(
     struct proxy_device_state *dev_state,
     struct proxy_device_queue_state *state, size_t queue_idx,
@@ -605,19 +644,15 @@ int emulated_proxy_device_create_queue_state(
 	emulated_proxy_get_queue_info(
 	    queue_idx, &dev_state->shm_info, &state->info);
 
-	state->emu_io_slots.submission_queues =
-	    calloc(state->info.slots_count, sizeof(nand_proxy_sync_queue_t));
-	if (!state->emu_io_slots.submission_queues) {
-		ret = -ENOMEM;
+	ret = create_sync_queues(
+	    &state->emu_io_slots.submission_queues, state->info.slots_count);
+	if (ret < 0)
 		goto exit;
-	}
 
-	state->emu_io_slots.completion_queues =
-	    calloc(state->info.slots_count, sizeof(nand_proxy_sync_queue_t));
-	if (!state->emu_io_slots.completion_queues) {
-		ret = -ENOMEM;
+	ret = create_sync_queues(
+	    &state->emu_io_slots.completion_queues, state->info.slots_count);
+	if (ret < 0)
 		goto free_submission_queues;
-	}
 
 	ret = bitmap_init(
 	    &state->emu_io_slots.allocated_slots, state->info.slots_count);
@@ -656,9 +691,11 @@ free_thread_array:
 destroy_bitmap:
 	bitmap_deinit(&state->emu_io_slots.allocated_slots);
 free_completion_queues:
-	free(state->emu_io_slots.completion_queues);
+	destroy_sync_queues_array(
+	    state->emu_io_slots.completion_queues, state->info.slots_count);
 free_submission_queues:
-	free(state->emu_io_slots.submission_queues);
+	destroy_sync_queues_array(
+	    state->emu_io_slots.submission_queues, state->info.slots_count);
 exit:
 	return ret;
 }
@@ -669,6 +706,8 @@ void emulated_proxy_device_destroy_queue_state(
 	destroy_threads(state, state->info.slots_count);
 	free(state->thread_array);
 	bitmap_deinit(&state->emu_io_slots.allocated_slots);
-	free(state->emu_io_slots.completion_queues);
-	free(state->emu_io_slots.submission_queues);
+	destroy_sync_queues_array(
+	    state->emu_io_slots.completion_queues, state->info.slots_count);
+	destroy_sync_queues_array(
+	    state->emu_io_slots.submission_queues, state->info.slots_count);
 }
