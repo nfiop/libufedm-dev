@@ -586,7 +586,7 @@ cleanup:
 	return ret;
 }
 
-static int destroy_sync_queues_array(
+static void destroy_sync_queues_array(
     nand_proxy_sync_queue_t *queues_array, size_t count)
 {
 	size_t idx;
