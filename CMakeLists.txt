@@ -7,8 +7,10 @@ project(ufedm-dev
 
 set(LINUX_MTD_SOURCES linux-mtd/dev.c)
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    set(EXTENDED_SOURCES linux-mtd/dev.c)
+if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
+    set(EXTENDED_SOURCES ${LINUX_MTD_SOURCES})
+else()
+    set(EXTENDED_SOURCES "")
 endif()
 
 # Build static library
