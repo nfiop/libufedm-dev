@@ -6,10 +6,18 @@
 #include <assert.h>
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "emulated-proxy/dev.h"
 #include "sync_queue.h"
+
+#define __ASSERTION_NOT_REACHED()                                              \
+	do {                                                                   \
+		assert(false);                                                 \
+		exit(1);                                                       \
+		__builtin_unreachable();                                       \
+	} while (0)
 
 /* Copied from proxy_device_fill_shm_info ufedm kernel function */
 static void proxy_device_fill_shm_info(
@@ -150,11 +158,11 @@ ssize_t __emulated_proxy_device_write_page(struct proxy_device_state *state,
 	case NAND_PROXY_SYNC_REQUEST_COMPLETION_NACK:
 		return -event.response.nack.positive_errno;
 	default:
-		assert(false);
+		__ASSERTION_NOT_REACHED();
 	}
 
 	/* Should not be reacheable */
-	assert(false);
+	__ASSERTION_NOT_REACHED();
 	return -1;
 }
 
@@ -190,11 +198,11 @@ ssize_t __emulated_proxy_device_read_page(struct proxy_device_state *state,
 	case NAND_PROXY_SYNC_REQUEST_COMPLETION_NACK:
 		return -event.response.nack.positive_errno;
 	default:
-		assert(false);
+		__ASSERTION_NOT_REACHED();
 	}
 
 	/* Should not be reacheable */
-	assert(false);
+	__ASSERTION_NOT_REACHED();
 	return -1;
 }
 
