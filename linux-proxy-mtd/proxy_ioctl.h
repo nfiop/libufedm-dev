@@ -7,7 +7,7 @@
 #ifndef PROXY_IOCTL_H
 #define PROXY_IOCTL_H
 
-#include "linux-mtd/proxy_ioctl_types.h"
+#include "linux-proxy-mtd/proxy_ioctl_types.h"
 
 // Detect whether we are compiling in the kernel or userspace
 #ifdef __KERNEL__

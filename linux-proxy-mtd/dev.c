@@ -3,8 +3,8 @@
  * Copyright (c) 2026 Liav A
  */
 
-#include "linux-mtd/dev.h"
-#include "linux-mtd/proxy_ioctl.h"
+#include "linux-proxy-mtd/dev.h"
+#include "linux-proxy-mtd/proxy_ioctl.h"
 
 #include <assert.h>
 #include <errno.h>

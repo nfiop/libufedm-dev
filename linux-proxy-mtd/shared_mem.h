@@ -6,8 +6,8 @@
 #ifndef __SHARED_MEMORY_REGION_H
 #define __SHARED_MEMORY_REGION_H
 
-#include "linux-mtd/defs.h"
-#include "linux-mtd/shm_slot.h"
+#include "linux-proxy-mtd/defs.h"
+#include "linux-proxy-mtd/shm_slot.h"
 
 struct proxy_shm_info {
 	/* Protocol version for packet communication, should be	0 for now */

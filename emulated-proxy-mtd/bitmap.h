@@ -9,7 +9,7 @@
 #include <pthread.h>
 #include <stdint.h>
 
-#include "emulated-proxy/bits_array.h"
+#include "emulated-proxy-mtd/bits_array.h"
 
 typedef struct {
 	bits_array_t *bits;

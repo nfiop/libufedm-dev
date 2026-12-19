@@ -6,7 +6,7 @@
 #ifndef __PROXY_EVENTFD__H
 #define __PROXY_EVENTFD__H
 
-#include "linux-mtd/defs.h"
+#include "linux-proxy-mtd/defs.h"
 
 /* enum for proxy_queue_type type */
 enum proxy_queue_type {

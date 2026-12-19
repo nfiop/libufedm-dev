@@ -13,10 +13,10 @@
 #include <stdint.h>
 
 /* Data structures that neutral to Linux ioctl commands' definitions */
-#include "linux-mtd/proxy_ioctl_types.h"
+#include "linux-proxy-mtd/proxy_ioctl_types.h"
 
-#include "emulated-proxy/bitmap.h"
-#include "emulated-proxy/sync_queue.h"
+#include "emulated-proxy-mtd/bitmap.h"
+#include "emulated-proxy-mtd/sync_queue.h"
 
 typedef enum {
 	ANSWER_ACK,

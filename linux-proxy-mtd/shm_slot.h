@@ -6,7 +6,7 @@
 #ifndef __SHARED_MEMORY_BUFFER__SLOT__
 #define __SHARED_MEMORY_BUFFER__SLOT__
 
-#include "linux-mtd/defs.h"
+#include "linux-proxy-mtd/defs.h"
 
 typedef u64 seq_num_t;
 

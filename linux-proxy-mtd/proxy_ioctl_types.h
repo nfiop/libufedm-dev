@@ -6,9 +6,9 @@
 #ifndef __PROXY_IOCTL_TYPES_H
 #define __PROXY_IOCTL_TYPES_H
 
-#include "linux-mtd/defs.h"
-#include "linux-mtd/proxy_queue.h"
-#include "linux-mtd/shared_mem.h"
+#include "linux-proxy-mtd/defs.h"
+#include "linux-proxy-mtd/proxy_queue.h"
+#include "linux-proxy-mtd/shared_mem.h"
 
 /* Struct definitions for ioctl ops */
 struct proxy_mtd_info {

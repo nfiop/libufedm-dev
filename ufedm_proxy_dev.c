@@ -13,17 +13,17 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "proxy_dev.h"
+#include "ufedm_proxy_dev.h"
 #include "wrappers/thread_id.h"
 
 #if defined(__linux__)
-#include "linux-mtd/dev.h"
+#include "linux-proxy-mtd/dev.h"
 /* Defined for the close function */
 #include <fcntl.h>
 #include <sys/mman.h>
 #endif
 
-#include "emulated-proxy/dev.h"
+#include "emulated-proxy-mtd/dev.h"
 
 ssize_t proxy_device_write(
     struct proxy_device_state *state, const uint8_t *buf, size_t len)

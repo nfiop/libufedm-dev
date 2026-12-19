@@ -55,7 +55,7 @@ text
 
 ```
 libufedm-dev/
-├── linux-mtd/       # Linux MTD-related definitions and interfaces
+├── linux-proxy-mtd/       # Linux MTD-related definitions and interfaces
 ├── CMakeLists.txt   # CMake build configuration
 ├── proxy_dev.c      # Device abstraction and I/O implementation
 ├── proxy_dev.h      # Public API
@@ -140,7 +140,7 @@ When the library platform target is Linux, an extension of the public
 API is enabled - mainly `open`-like functions and eventfd registration
 as well.
 
-See `linux-mtd/dev.h` for more information about that API.
+See `linux-proxy-mtd/dev.h` for more information about that API.
 
 ## **Platform support and end goal**
 

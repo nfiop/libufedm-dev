@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Liav A
  */
 
-#include "emulated-proxy/bitmap.h"
+#include "emulated-proxy-mtd/bitmap.h"
 
 int bitmap_init(bitmap_t *bitmap, bit_index_t size)
 {

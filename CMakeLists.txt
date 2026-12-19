@@ -5,7 +5,7 @@ project(ufedm-dev
     LANGUAGES C
 )
 
-set(LINUX_MTD_SOURCES linux-mtd/dev.c)
+set(LINUX_MTD_SOURCES linux-proxy-mtd/dev.c)
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
     set(EXTENDED_SOURCES ${LINUX_MTD_SOURCES})
@@ -15,11 +15,11 @@ endif()
 
 # Build static library
 add_library(ufedm-dev STATIC
-    proxy_dev.c
-    emulated-proxy/dev.c
-    emulated-proxy/bitmap.c
-    emulated-proxy/bits_array.c
-    emulated-proxy/sync_queue.c
+    ufedm_proxy_dev.c
+    emulated-proxy-mtd/dev.c
+    emulated-proxy-mtd/bitmap.c
+    emulated-proxy-mtd/bits_array.c
+    emulated-proxy-mtd/sync_queue.c
 
     ${EXTENDED_SOURCES}
 )

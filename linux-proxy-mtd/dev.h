@@ -6,7 +6,7 @@
 #ifndef __LINUX_MTD__PROXY_DEV_H
 #define __LINUX_MTD__PROXY_DEV_H
 
-#include "proxy_dev_types.h"
+#include "ufedm_proxy_dev_types.h"
 
 /**
  * @brief Open a proxy device file descriptor based on a MTD index string

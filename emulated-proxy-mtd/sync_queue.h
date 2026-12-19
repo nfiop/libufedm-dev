@@ -16,7 +16,7 @@
 
 #define NAND_PROXY_QUEUE_SIZE 256
 
-#include "linux-mtd/proxy_ioctl_types.h"
+#include "linux-proxy-mtd/proxy_ioctl_types.h"
 
 typedef enum {
 	NAND_PROXY_SYNC_WAKE_UP, // Used for exit condition

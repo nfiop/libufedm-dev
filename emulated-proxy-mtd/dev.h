@@ -6,7 +6,7 @@
 #ifndef __EMULATED_PROXY_DEV__H
 #define __EMULATED_PROXY_DEV__H
 
-#include "proxy_dev_types.h"
+#include "ufedm_proxy_dev_types.h"
 
 /**
  * @brief Open an emulated proxy device based on a given parameters

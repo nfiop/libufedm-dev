@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "emulated-proxy/dev.h"
+#include "emulated-proxy-mtd/dev.h"
 #include "sync_queue.h"
 
 #define __ASSERTION_NOT_REACHED()                                              \

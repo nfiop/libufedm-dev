@@ -6,7 +6,7 @@
  * See https://github.com/supercomputer7/sipbell for more details.
  */
 
-#include "emulated-proxy/sync_queue.h"
+#include "emulated-proxy-mtd/sync_queue.h"
 #include <errno.h>
 #include <pthread.h>
 #include <string.h>

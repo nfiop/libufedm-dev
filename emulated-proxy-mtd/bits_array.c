@@ -30,8 +30,8 @@
 #include <intrin.h>
 #endif
 
-#include "emulated-proxy/bit_macros.h"
-#include "emulated-proxy/bits_array.h"
+#include "emulated-proxy-mtd/bit_macros.h"
+#include "emulated-proxy-mtd/bits_array.h"
 
 //
 // Tables of constants

@@ -13,14 +13,14 @@
 /* We include these header files, because the emulated device uses
  * these structs too.
  */
-#include "linux-mtd/defs.h"
-#include "linux-mtd/proxy_queue.h"
+#include "linux-proxy-mtd/defs.h"
+#include "linux-proxy-mtd/proxy_queue.h"
 
 #if defined(__linux__)
-#include "linux-mtd/dev.h"
+#include "linux-proxy-mtd/dev.h"
 #endif
 
-#include "proxy_dev_types.h"
+#include "ufedm_proxy_dev_types.h"
 
 /**
  * @brief Write data to the proxy device.
