@@ -34,22 +34,23 @@ install(TARGETS ufedm-dev
     ARCHIVE DESTINATION lib
 )
 
-install(FILES
-    wrappers/thread_id.h
-    emulated-proxy-mtd/bitmap.h
-    emulated-proxy-mtd/bit_macros.h
-    emulated-proxy-mtd/sync_queue.h
-    emulated-proxy-mtd/bits_array.h
-    emulated-proxy-mtd/dev.h
-    ufedm_proxy_dev.h
-    ufedm_proxy_dev_types.h
-    linux-proxy-mtd/proxy_queue.h
-    linux-proxy-mtd/proxy_ioctl.h
-    linux-proxy-mtd/defs.h
-    linux-proxy-mtd/shared_mem.h
-    linux-proxy-mtd/shm_slot.h
-    linux-proxy-mtd/dev.h
-    linux-proxy-mtd/proxy_ioctl_types.h
-    DESTINATION include
+install(DIRECTORY wrappers/
+    DESTINATION include/wrappers
+    FILES_MATCHING PATTERN "*.h"
 )
 
+install(DIRECTORY emulated-proxy-mtd/
+    DESTINATION include/emulated-proxy-mtd
+    FILES_MATCHING PATTERN "*.h"
+)
+
+install(DIRECTORY linux-proxy-mtd/
+    DESTINATION include/linux-proxy-mtd
+    FILES_MATCHING PATTERN "*.h"
+)
+
+install(FILES
+    ufedm_proxy_dev.h
+    ufedm_proxy_dev_types.h
+    DESTINATION include
+)
