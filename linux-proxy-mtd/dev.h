@@ -100,7 +100,8 @@ int register_proxy_eventfd(
 int linux_proxy_device_create_queue_state(struct proxy_device_state *dev_state,
     struct proxy_device_queue_state *state, size_t queue_idx,
     void *(*worker_thread_func)(void *), struct proxy_queue_func_ops *func_ops,
-    int (*thread_priv_create)(void **), void (*thread_priv_teardown)(void *));
+    int (*thread_priv_create)(void **, void *), void *create_priv_udata,
+    void (*thread_priv_teardown)(void *));
 
 void linux_proxy_device_destroy_queue_state(
     struct proxy_device_queue_state *state);

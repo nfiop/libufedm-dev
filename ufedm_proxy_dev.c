@@ -195,7 +195,8 @@ static void *worker_thread_func(void *arg)
 
 int proxy_device_create_queue_state(struct proxy_device_state *dev_state,
     struct proxy_device_queue_state *state, size_t queue_idx,
-    struct proxy_queue_func_ops *func_ops, int (*thread_priv_create)(void **),
+    struct proxy_queue_func_ops *func_ops,
+    int (*thread_priv_create)(void **, void *), void *create_priv_udata,
     void (*thread_priv_teardown)(void *))
 {
 	int ret;
@@ -206,7 +207,7 @@ int proxy_device_create_queue_state(struct proxy_device_state *dev_state,
 	if (state->proxy_device_fd == -1) {
 		ret = emulated_proxy_device_create_queue_state(dev_state, state,
 		    queue_idx, worker_thread_func, func_ops, thread_priv_create,
-		    thread_priv_teardown);
+		    create_priv_udata, thread_priv_teardown);
 	} else {
 #if !defined(__linux__)
 		/* On non-Linux platforms, there's simply no real MTD or a proxy
@@ -216,7 +217,7 @@ int proxy_device_create_queue_state(struct proxy_device_state *dev_state,
 #else
 		ret = linux_proxy_device_create_queue_state(dev_state, state,
 		    queue_idx, worker_thread_func, func_ops, thread_priv_create,
-		    thread_priv_teardown);
+		    create_priv_udata, thread_priv_teardown);
 #endif
 	}
 
@@ -242,7 +243,8 @@ static void __destroy_queues(
 
 int proxy_device_initialize_queues(struct proxy_device_state *state,
     struct proxy_device_queue_state *queues, size_t queues_count,
-    struct proxy_queue_func_ops *ops, int (*thread_priv_create)(void **),
+    struct proxy_queue_func_ops *ops,
+    int (*thread_priv_create)(void **, void *), void *create_priv_udata,
     void (*thread_priv_teardown)(void *))
 {
 	int ret;
@@ -253,7 +255,8 @@ int proxy_device_initialize_queues(struct proxy_device_state *state,
 
 	for (idx = 0; idx < queues_count; idx++) {
 		ret = proxy_device_create_queue_state(state, &queues[idx], idx,
-		    ops, thread_priv_create, thread_priv_teardown);
+		    ops, thread_priv_create, create_priv_udata,
+		    thread_priv_teardown);
 		if (ret < 0) {
 			goto destroy_queues;
 		}

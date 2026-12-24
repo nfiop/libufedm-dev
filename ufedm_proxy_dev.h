@@ -96,7 +96,8 @@ ssize_t proxy_device_read_with_offset(
  */
 int proxy_device_create_queue_state(struct proxy_device_state *dev_state,
     struct proxy_device_queue_state *state, size_t queue_idx,
-    struct proxy_queue_func_ops *func_ops, int (*thread_priv_create)(void **),
+    struct proxy_queue_func_ops *func_ops,
+    int (*thread_priv_create)(void **, void *), void *create_priv_udata,
     void (*thread_priv_teardown)(void *));
 
 /**
@@ -118,7 +119,8 @@ int proxy_device_create_queue_state(struct proxy_device_state *dev_state,
  */
 int proxy_device_initialize_queues(struct proxy_device_state *state,
     struct proxy_device_queue_state *queues, size_t queues_count,
-    struct proxy_queue_func_ops *ops, int (*thread_priv_create)(void **),
+    struct proxy_queue_func_ops *ops,
+    int (*thread_priv_create)(void **, void *), void *create_priv_udata,
     void (*thread_priv_teardown)(void *));
 
 /**

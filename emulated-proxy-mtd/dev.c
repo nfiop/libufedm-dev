@@ -523,7 +523,8 @@ static int create_threads(struct proxy_device_queue_state *state,
     u8 *shared_mem_buffer, size_t slot_size, size_t flash_page_size,
     void *transform_callback,
     notify_fatal_stop_thread_func_t fatal_stop_callback,
-    void *(*worker_thread_func)(void *), int (*thread_priv_create)(void **),
+    void *(*worker_thread_func)(void *),
+    int (*thread_priv_create)(void **, void *), void *create_priv_udata,
     void (*thread_priv_teardown)(void *))
 {
 	int ret;
@@ -531,7 +532,8 @@ static int create_threads(struct proxy_device_queue_state *state,
 	struct proxy_device_thread_state *thread_state;
 
 	if ((thread_priv_create && !thread_priv_teardown) ||
-	    (!thread_priv_create && thread_priv_teardown))
+	    (!thread_priv_create && thread_priv_teardown) ||
+	    (create_priv_udata && !thread_priv_create))
 		return -EINVAL;
 
 	for (slot_idx = 0; slot_idx < state->info.slots_count; slot_idx++) {
@@ -562,7 +564,8 @@ static int create_threads(struct proxy_device_queue_state *state,
 		    &state->emu_io_slots.submission_queues[slot_idx];
 
 		if (thread_priv_create) {
-			ret = thread_priv_create(&thread_state->private_data);
+			ret = thread_priv_create(
+			    &thread_state->private_data, create_priv_udata);
 			if (ret < 0)
 				goto cleanup;
 		}
@@ -637,7 +640,8 @@ int emulated_proxy_device_create_queue_state(
     struct proxy_device_state *dev_state,
     struct proxy_device_queue_state *state, size_t queue_idx,
     void *(*worker_thread_func)(void *), struct proxy_queue_func_ops *func_ops,
-    int (*thread_priv_create)(void **), void (*thread_priv_teardown)(void *))
+    int (*thread_priv_create)(void **, void *), void *create_priv_udata,
+    void (*thread_priv_teardown)(void *))
 {
 	int ret;
 	u8 *shared_mem_buf;
@@ -688,7 +692,7 @@ int emulated_proxy_device_create_queue_state(
 	ret = create_threads(state, shared_mem_buf,
 	    dev_state->shm_info.slot_size, dev_state->mtd_info.flash_page_size,
 	    transform_callback, func_ops->fatal_stop, worker_thread_func,
-	    thread_priv_create, thread_priv_teardown);
+	    thread_priv_create, create_priv_udata, thread_priv_teardown);
 	if (ret < 0)
 		goto free_thread_array;
 
