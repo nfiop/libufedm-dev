@@ -376,9 +376,18 @@ static void destroy_threads(
 		thread = &state->thread_array[idx];
 		thread->_stop = true;
 		ret = write(thread->efd, dummy_buf, sizeof(*dummy_buf));
+		/* Cancelling the thread is our best option, because it means we
+		 * are still able to recover from a stuck thread.
+		 * This is a last resort measure, and we rely on the "good
+		 * practice" that a proxy I/O pipeline work SHOULD NEVER block
+		 * on its own.
+		 *
+		 * We also rely on the fact that a queue worker thread should
+		 * block on the eventfd/submission queue (which uses POSIX
+		 * threads) callback hence those are cancellation points.
+		 */
 		if (ret < 0) {
-			perror("write");
-			continue;
+			pthread_cancel(thread->tid);
 		}
 
 		pthread_join(thread->tid, NULL);

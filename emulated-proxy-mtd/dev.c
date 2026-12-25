@@ -498,19 +498,24 @@ static void destroy_threads(
 {
 	int ret;
 	size_t idx;
-	const char *dummy_buf = "0\n";
 	struct proxy_device_thread_state *thread;
 
 	for (idx = 0; idx < max_thread_index; idx++) {
 		thread = &state->thread_array[idx];
 		thread->_stop = true;
 		ret = wake_queue(thread);
+		/* Cancelling the thread is our best option, because it means we
+		 * are still able to recover from a stuck thread.
+		 * This is a last resort measure, and we rely on the "good
+		 * practice" that a proxy I/O pipeline work SHOULD NEVER block
+		 * on its own.
+		 *
+		 * We also rely on the fact that a queue worker thread should
+		 * block on the eventfd/submission queue (which uses POSIX
+		 * threads) callback hence those are cancellation points.
+		 */
 		if (ret < 0) {
-			/* FIXME: Closest to write as we get... but should we do
-			 * if we fail?
-			 */
-			perror("write");
-			continue;
+			pthread_cancel(thread->tid);
 		}
 
 		pthread_join(thread->tid, NULL);
