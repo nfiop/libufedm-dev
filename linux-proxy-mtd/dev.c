@@ -405,6 +405,7 @@ int eventfd_block_until_request_submitted(
     struct proxy_device_thread_state *state)
 {
 	u64 dummy;
+	assert(state->efd >= 0);
 	return read(state->efd, &dummy, sizeof(dummy));
 }
 

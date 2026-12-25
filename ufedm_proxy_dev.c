@@ -109,10 +109,6 @@ static void *worker_thread_func(void *arg)
 	assert(state->proxy_nack != NULL);
 	assert(state->block_until_request_submitted != NULL);
 
-#if defined(__linux__)
-	assert(state->efd >= 0);
-#endif
-
 	callback = state->transform_func;
 	proxy_ack = state->proxy_ack;
 	proxy_nack = state->proxy_nack;
