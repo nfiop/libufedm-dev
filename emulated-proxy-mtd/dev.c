@@ -503,6 +503,7 @@ static void destroy_threads(
 
 	for (idx = 0; idx < max_thread_index; idx++) {
 		thread = &state->thread_array[idx];
+		thread->_stop = true;
 		ret = wake_queue(thread);
 		if (ret < 0) {
 			/* FIXME: Closest to write as we get... */

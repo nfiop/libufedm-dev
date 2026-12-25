@@ -374,6 +374,7 @@ static void destroy_threads(
 
 	for (idx = 0; idx < max_thread_index; idx++) {
 		thread = &state->thread_array[idx];
+		thread->_stop = true;
 		ret = write(thread->efd, dummy_buf, sizeof(*dummy_buf));
 		if (ret < 0) {
 			perror("write");
