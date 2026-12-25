@@ -36,7 +36,7 @@ void nand_proxy_sync_queue_destroy(nand_proxy_sync_queue_t *q)
 	pthread_cond_destroy(&q->cond);
 }
 
-bool nand_proxy_sync_queue_push(
+int nand_proxy_sync_queue_push(
     nand_proxy_sync_queue_t *q, nand_proxy_sync_event_t *event)
 {
 	pthread_mutex_lock(&q->mutex);
@@ -45,7 +45,7 @@ bool nand_proxy_sync_queue_push(
 	if (next == q->head) {
 		// queue full
 		pthread_mutex_unlock(&q->mutex);
-		return -ENOMEM;
+		return -ENOSPC;
 	}
 
 	memcpy(&q->items[q->tail], event, sizeof(nand_proxy_sync_event_t));

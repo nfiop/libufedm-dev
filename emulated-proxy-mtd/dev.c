@@ -82,8 +82,8 @@ static int submit_request(
 	// FIXME: Is this actually needed? we have a completion queue per slot
 	queued.slot_idx = slot_idx;
 
-	if (!nand_proxy_sync_queue_push(sync_queue, &queued))
-		return -ENOMEM;
+	if (nand_proxy_sync_queue_push(sync_queue, &queued) < 0)
+		return -ENOSPC;
 
 	return 0;
 }
@@ -449,8 +449,8 @@ static int completion_queue_nack(
 	// FIXME: Is this actually needed? we have a completion queue per slot
 	queued.slot_idx = state->slot_idx;
 
-	if (!nand_proxy_sync_queue_push(state->completion_queue, &queued))
-		return -ENOMEM;
+	if (nand_proxy_sync_queue_push(state->completion_queue, &queued) < 0)
+		return -ENOSPC;
 
 	return 0;
 }
@@ -465,8 +465,8 @@ static int completion_queue_ack(
 	// FIXME: Is this actually needed? we have a completion queue per slot
 	queued.slot_idx = state->slot_idx;
 
-	if (!nand_proxy_sync_queue_push(state->completion_queue, &queued))
-		return -ENOMEM;
+	if (nand_proxy_sync_queue_push(state->completion_queue, &queued) < 0)
+		return -ENOSPC;
 
 	return 0;
 }
@@ -487,8 +487,8 @@ static int wake_queue(struct proxy_device_thread_state *state)
 	// FIXME: Is this actually needed? we have a completion queue per slot
 	queued.slot_idx = state->slot_idx;
 
-	if (!nand_proxy_sync_queue_push(state->completion_queue, &queued))
-		return -ENOMEM;
+	if (nand_proxy_sync_queue_push(state->submission_queue, &queued) < 0)
+		return -ENOSPC;
 
 	return 0;
 }
@@ -506,7 +506,9 @@ static void destroy_threads(
 		thread->_stop = true;
 		ret = wake_queue(thread);
 		if (ret < 0) {
-			/* FIXME: Closest to write as we get... */
+			/* FIXME: Closest to write as we get... but should we do
+			 * if we fail?
+			 */
 			perror("write");
 			continue;
 		}

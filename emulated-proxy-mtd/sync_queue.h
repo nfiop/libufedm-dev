@@ -47,7 +47,7 @@ typedef struct {
 
 int nand_proxy_sync_queue_init(nand_proxy_sync_queue_t *q);
 void nand_proxy_sync_queue_destroy(nand_proxy_sync_queue_t *q);
-bool nand_proxy_sync_queue_push(
+int nand_proxy_sync_queue_push(
     nand_proxy_sync_queue_t *q, nand_proxy_sync_event_t *queued_event);
 void nand_proxy_sync_queue_pop_blocking(
     nand_proxy_sync_queue_t *q, nand_proxy_sync_event_t *recv_event);
