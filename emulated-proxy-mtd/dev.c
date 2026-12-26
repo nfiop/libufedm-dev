@@ -249,7 +249,8 @@ static bool calculate_eraseblock_and_page_indices(
 	    state->mtd_info.flash_page_size - state->mtd_info.flash_oob_size;
 
 	*eraseblock_idx = offset / state->mtd_info.flash_erase_sector_size;
-	*page_idx = offset / page_data_size;
+	*page_idx =
+	    (offset % state->mtd_info.flash_erase_sector_size) / page_data_size;
 	return true;
 }
 
