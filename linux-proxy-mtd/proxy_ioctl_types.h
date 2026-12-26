@@ -24,7 +24,10 @@ struct proxy_mtd_info {
 			       // (eraseblocks)
 	u32 flash_pages_per_sector_cnt; // Page count per erase sector (known
 					// also as eraseblock)
-	u32 flash_erase_sector_size;	// Size of erase sector
+
+	// Size of erase sector, normally set to MTD "backend->erasesize"
+	u32 flash_erase_sector_size;
+
 	u64 flash_size;			// Total size of flash device
 	u32 reserved[3];		/* reserved for future expansion */
 };
