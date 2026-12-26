@@ -147,8 +147,8 @@ ssize_t __emulated_proxy_device_write_page(struct proxy_device_state *state,
 	    state->mtd_info.flash_page_size - state->mtd_info.flash_oob_size;
 
 	queue = state->write_queue;
-	base = (struct shared_mem_slot *)(uint8_t *)state->shared_mem_buf +
-	       queue->info.mem_offset;
+	base = (struct shared_mem_slot *)((uint8_t *)state->shared_mem_buf +
+					  queue->info.mem_offset);
 	slot = &base[queue_slot_idx];
 	fill_shm_slot_packet_buffer(
 	    slot, buf, len, eraseblock_idx, page_idx, page_data_size);
@@ -193,8 +193,8 @@ ssize_t __emulated_proxy_device_read_page(struct proxy_device_state *state,
 	    state->mtd_info.flash_page_size - state->mtd_info.flash_oob_size;
 
 	queue = state->read_queue;
-	base = (struct shared_mem_slot *)(uint8_t *)state->shared_mem_buf +
-	       queue->info.mem_offset;
+	base = (struct shared_mem_slot *)((uint8_t *)state->shared_mem_buf +
+					  queue->info.mem_offset);
 	slot = &base[queue_slot_idx];
 	fill_shm_slot_packet_buffer(
 	    slot, NULL, len, eraseblock_idx, page_idx, page_data_size);
