@@ -132,15 +132,16 @@ ssize_t __emulated_proxy_device_write_page(struct proxy_device_state *state,
     uint64_t page_idx, size_t len)
 {
 	int ret;
-	struct shared_mem_slot *slot;
+	struct shared_mem_slot *base, *slot;
 	nand_proxy_sync_event_t event;
 	struct proxy_device_queue_state *queue;
 	size_t page_data_size =
 	    state->mtd_info.flash_page_size - state->mtd_info.flash_oob_size;
 
 	queue = state->write_queue;
-	slot = (struct shared_mem_slot *)(uint8_t *)state->shared_mem_buf +
+	base = (struct shared_mem_slot *)(uint8_t *)state->shared_mem_buf +
 	       queue->info.mem_offset;
+	slot = &base[queue_slot_idx];
 	fill_shm_slot_packet_buffer(
 	    slot, buf, len, eraseblock_idx, page_idx, page_data_size);
 
@@ -171,15 +172,16 @@ ssize_t __emulated_proxy_device_read_page(struct proxy_device_state *state,
     uint64_t page_idx, size_t len)
 {
 	int ret;
-	struct shared_mem_slot *slot;
+	struct shared_mem_slot *base, *slot;
 	nand_proxy_sync_event_t event;
 	struct proxy_device_queue_state *queue;
 	size_t page_data_size =
 	    state->mtd_info.flash_page_size - state->mtd_info.flash_oob_size;
 
-	queue = state->write_queue;
-	slot = (struct shared_mem_slot *)(uint8_t *)state->shared_mem_buf +
+	queue = state->read_queue;
+	base = (struct shared_mem_slot *)(uint8_t *)state->shared_mem_buf +
 	       queue->info.mem_offset;
+	slot = &base[queue_slot_idx];
 	fill_shm_slot_packet_buffer(
 	    slot, NULL, len, eraseblock_idx, page_idx, page_data_size);
 
