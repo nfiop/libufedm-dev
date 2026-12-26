@@ -113,12 +113,23 @@ static void fill_shm_slot_packet_buffer(struct shared_mem_slot *shm_slot,
 	u8 *shm_slot_buf = (u8 *)shm_slot->buf;
 	if (data_buf) {
 		memcpy(shm_slot_buf, data_buf, datalen);
-		shm_slot->header.datalen = datalen;
 
 		if (datalen < page_data_size)
 			memset(shm_slot_buf + datalen, 0,
 			    page_data_size - datalen);
 	}
+
+	/* For read requests, this is still relevant! otherwise we get no
+	 * data back. in the ufedm kernel module, this is done in the
+	 * __update_shm_slot_header function.
+	 *
+	 * IMPORTANT: We don't have ooblen, because emulated device I/O doesn't
+	 * support automatic/arbitrary OOB placement modes like in the Linux
+	 * interface, essentially making the emulated interface to be like pure
+	 * mtd_read or mtd_write (and not mtd_read_oob or mtd_write_oob).
+	 */
+	shm_slot->header.datalen = datalen;
+	shm_slot->header.ooblen = 0;
 
 	memset(&shm_slot->header.pos_params, 0,
 	    sizeof(struct nand_io_position_params));
@@ -212,6 +223,7 @@ ssize_t __emulated_proxy_device_read_page(struct proxy_device_state *state,
 		memcpy(buf, (u8 *)slot->buf, len);
 		return len;
 	case NAND_PROXY_SYNC_REQUEST_COMPLETION_NACK:
+		assert(event.response.nack.positive_errno != 0);
 		return -event.response.nack.positive_errno;
 	default:
 		__ASSERTION_NOT_REACHED();
@@ -730,6 +742,17 @@ int emulated_proxy_device_create_queue_state(
 	if (ret < 0)
 		goto free_thread_array;
 
+	/* NOTE: This assumes (like the rest of the code) that we only have 2
+	 * queues - one for read, and one for write.
+	 */
+	if (state->info.type == PROXY_QUEUE_TYPE_READ) {
+		state->dev_ref = &dev_state->read_queue;
+		dev_state->read_queue = state;
+	} else {
+		state->dev_ref = &dev_state->write_queue;
+		dev_state->write_queue = state;
+	}
+
 	return 0;
 
 free_thread_array:
@@ -756,4 +779,6 @@ void emulated_proxy_device_destroy_queue_state(
 	    state->emu_io_slots.completion_queues, state->info.slots_count);
 	destroy_sync_queues_array(
 	    state->emu_io_slots.submission_queues, state->info.slots_count);
+
+	*state->dev_ref = NULL;
 }

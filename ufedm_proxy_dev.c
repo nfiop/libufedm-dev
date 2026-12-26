@@ -75,7 +75,7 @@ void proxy_device_close(struct proxy_device_state *state)
 static void zero_transform_context_results(
     struct transform_context_results *context_res)
 {
-	context_res->errno_rc = 0;
+	context_res->positive_errno_rc = 0;
 	context_res->had_fatal_stop = false;
 	context_res->data_retlen = 0;
 	context_res->oob_retlen = 0;
@@ -158,7 +158,7 @@ static void *worker_thread_func(void *arg)
 			nack.base.queue_idx = state->queue_idx;
 			nack.base.slot_num = state->slot_idx;
 			nack.base.seq_num = hdr->seq_num;
-			nack.positive_errno = rc;
+			nack.positive_errno = context_res.positive_errno_rc;
 			rc = proxy_nack(state, &nack);
 			if (rc < 0) {
 				rc = errno;

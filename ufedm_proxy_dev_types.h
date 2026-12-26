@@ -24,7 +24,7 @@ typedef enum {
 } transform_answer_t;
 
 struct transform_context_results {
-	int errno_rc;
+	int positive_errno_rc;
 	bool had_fatal_stop;
 	size_t data_retlen;
 	size_t oob_retlen;
@@ -176,6 +176,7 @@ struct proxy_device_queue_state {
 	struct emulated_nand_proxy_io_slots emu_io_slots;
 
 	struct proxy_device_thread_state *thread_array;
+	struct proxy_device_queue_state **dev_ref;
 };
 
 #endif

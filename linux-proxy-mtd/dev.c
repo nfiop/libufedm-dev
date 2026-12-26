@@ -552,6 +552,17 @@ int linux_proxy_device_create_queue_state(struct proxy_device_state *dev_state,
 	if (ret < 0)
 		goto remove_threads;
 
+	/* NOTE: This assumes (like the rest of the code) that we only have 2
+	 * queues - one for read, and one for write.
+	 */
+	if (state->info.type == PROXY_QUEUE_TYPE_READ) {
+		state->dev_ref = &dev_state->read_queue;
+		dev_state->read_queue = state;
+	} else {
+		state->dev_ref = &dev_state->write_queue;
+		dev_state->write_queue = state;
+	}
+
 	return 0;
 
 remove_threads:
@@ -574,4 +585,6 @@ void linux_proxy_device_destroy_queue_state(
 	free(state->thread_array);
 	close_eventfds(state, state->info.slots_count);
 	free(state->eventfds);
+
+	*state->dev_ref = NULL;
 }
