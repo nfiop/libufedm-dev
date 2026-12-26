@@ -106,10 +106,6 @@ static void fill_shm_slot_packet_buffer(struct shared_mem_slot *shm_slot,
 	/* Emulated devices don't use sequence numbers like in the kernel */
 	shm_slot->header.seq_num = 0;
 
-	/* FIXME: We don't support sending OOB currently within the current API
-	 */
-	shm_slot->header.ooblen = 0;
-
 	u8 *shm_slot_buf = (u8 *)shm_slot->buf;
 	if (data_buf) {
 		memcpy(shm_slot_buf, data_buf, datalen);
@@ -123,7 +119,8 @@ static void fill_shm_slot_packet_buffer(struct shared_mem_slot *shm_slot,
 	 * data back. in the ufedm kernel module, this is done in the
 	 * __update_shm_slot_header function.
 	 *
-	 * IMPORTANT: We don't have ooblen, because emulated device I/O doesn't
+	 * IMPORTANT: We don't support sending OOB currently within the current
+	 * API, so we set ooblen to be 0, because emulated device I/O doesn't
 	 * support automatic/arbitrary OOB placement modes like in the Linux
 	 * interface, essentially making the emulated interface to be like pure
 	 * mtd_read or mtd_write (and not mtd_read_oob or mtd_write_oob).
