@@ -81,6 +81,18 @@ struct proxy_device_state {
 	 * device state.
 	 */
 	atomic_bool queues_initialized;
+
+	/* For emulated devices, we send write buffer back to the caller via a
+	 * callback. This is equivalent in the ufedm kernel module to invoke the
+	 * "lower" MTD I/O functions. For the emulated page read operation, we
+	 * need to ask the user to give us a raw page, which is read directly to
+	 * the allocated slot.
+	 */
+	int (*on_emulated_proxy_page_pipeline_write_done)(
+	    uint64_t eraseblock_idx, uint64_t page_idx,
+	    const struct shared_mem_slot *);
+	int (*emulated_page_read_raw)(uint64_t eraseblock_idx,
+	    uint64_t page_idx, struct shared_mem_slot *);
 };
 
 struct proxy_queue_func_ops {

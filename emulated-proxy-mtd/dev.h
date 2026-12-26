@@ -31,7 +31,11 @@
  */
 int proxy_device_open_emulated(size_t flash_total_size,
     size_t flash_erase_sector_size, size_t page_data_size, size_t page_oob_size,
-    struct proxy_device_state *state);
+    struct proxy_device_state *state,
+    int (*on_emulated_proxy_page_pipeline_write_done)(uint64_t eraseblock_idx,
+	uint64_t page_idx, const struct shared_mem_slot *),
+    int (*emulated_page_read_raw)(
+	uint64_t eraseblock_idx, uint64_t page_idx, struct shared_mem_slot *));
 
 int emulated_proxy_device_create_queue_state(
     struct proxy_device_state *dev_state,
