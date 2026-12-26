@@ -276,6 +276,14 @@ static ssize_t emulated_proxy_device_write_with_offset(
 	if (offset >= state->mtd_info.flash_size)
 		return 0;
 
+	page_data_size =
+	    state->mtd_info.flash_page_size - state->mtd_info.flash_oob_size;
+
+	// FIXME: Add support for unaligned data access or set this as a
+	// documented limit.
+	if ((offset % page_data_size) != 0)
+		return -EINVAL;
+
 	slot_idx = bitmap_alloc(allocated_slots_bitmap);
 	if (slot_idx < 0) {
 		return -EAGAIN;
@@ -322,6 +330,14 @@ static ssize_t emulated_proxy_device_read_with_offset(
 
 	if (offset >= state->mtd_info.flash_size)
 		return 0;
+
+	page_data_size =
+	    state->mtd_info.flash_page_size - state->mtd_info.flash_oob_size;
+
+	// FIXME: Add support for unaligned data access or set this as a
+	// documented limit.
+	if ((offset % page_data_size) != 0)
+		return -EINVAL;
 
 	slot_idx = bitmap_alloc(allocated_slots_bitmap);
 	if (slot_idx < 0) {
