@@ -88,11 +88,13 @@ struct proxy_device_state {
 	 * need to ask the user to give us a raw page, which is read directly to
 	 * the allocated slot.
 	 */
-	int (*on_emulated_proxy_page_pipeline_write_done)(
+	void *emulated_udata;
+	int (*on_emulated_proxy_page_pipeline_write_done)(void *emulated_udata,
 	    uint64_t eraseblock_idx, uint64_t page_idx,
 	    const struct shared_mem_slot *);
-	int (*emulated_page_read_raw)(uint64_t eraseblock_idx,
-	    uint64_t page_idx, struct shared_mem_slot *);
+	int (*emulated_page_read_raw)(void *emulated_udata,
+	    uint64_t eraseblock_idx, uint64_t page_idx,
+	    struct shared_mem_slot *);
 };
 
 struct proxy_queue_func_ops {

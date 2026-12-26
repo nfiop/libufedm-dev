@@ -27,15 +27,22 @@
  * @param page_data_size page DATA section size
  * @param page_oob_size page OOB section size
  * @param state to-be-filled pointer of a struct containting the new state
+ * @param on_emulated_proxy_page_pipeline_write_done a callback after proxy
+ * write
+ * @param emulated_page_read_raw a callback for raw page read
+ * @param emulated_udata a private data, used with callbacks for getting the
+ * device
  * @return 0 if successful, other negative number for error
  */
 int proxy_device_open_emulated(size_t flash_total_size,
     size_t flash_erase_sector_size, size_t page_data_size, size_t page_oob_size,
     struct proxy_device_state *state,
-    int (*on_emulated_proxy_page_pipeline_write_done)(uint64_t eraseblock_idx,
-	uint64_t page_idx, const struct shared_mem_slot *),
-    int (*emulated_page_read_raw)(
-	uint64_t eraseblock_idx, uint64_t page_idx, struct shared_mem_slot *));
+    int (*on_emulated_proxy_page_pipeline_write_done)(void *emulated_udata,
+	uint64_t eraseblock_idx, uint64_t page_idx,
+	const struct shared_mem_slot *),
+    int (*emulated_page_read_raw)(void *emulated_udata, uint64_t eraseblock_idx,
+	uint64_t page_idx, struct shared_mem_slot *),
+    void *emulated_udata);
 
 int emulated_proxy_device_create_queue_state(
     struct proxy_device_state *dev_state,

@@ -156,8 +156,9 @@ ssize_t __emulated_proxy_device_write_page(struct proxy_device_state *state,
 	switch (event.type) {
 	case NAND_PROXY_SYNC_REQUEST_COMPLETION_ACK:
 		assert(state->on_emulated_proxy_page_pipeline_write_done);
+		assert(state->emulated_udata);
 		ret = state->on_emulated_proxy_page_pipeline_write_done(
-		    eraseblock_idx, page_idx, slot);
+		    state->emulated_udata, eraseblock_idx, page_idx, slot);
 		if (ret < 0)
 			return ret;
 		return len;
@@ -191,7 +192,9 @@ ssize_t __emulated_proxy_device_read_page(struct proxy_device_state *state,
 	    slot, NULL, len, eraseblock_idx, page_idx, page_data_size);
 
 	assert(state->emulated_page_read_raw);
-	ret = state->emulated_page_read_raw(eraseblock_idx, page_idx, slot);
+	assert(state->emulated_udata);
+	ret = state->emulated_page_read_raw(
+	    state->emulated_udata, eraseblock_idx, page_idx, slot);
 	if (ret < 0) {
 		return ret;
 	}
@@ -381,10 +384,12 @@ static int emulated_proxy_device_seek(
 int proxy_device_open_emulated(size_t flash_total_size,
     size_t flash_erase_sector_size, size_t page_data_size, size_t page_oob_size,
     struct proxy_device_state *state,
-    int (*on_emulated_proxy_page_pipeline_write_done)(uint64_t eraseblock_idx,
-	uint64_t page_idx, const struct shared_mem_slot *),
-    int (*emulated_page_read_raw)(
-	uint64_t eraseblock_idx, uint64_t page_idx, struct shared_mem_slot *))
+    int (*on_emulated_proxy_page_pipeline_write_done)(void *emulated_udata,
+	uint64_t eraseblock_idx, uint64_t page_idx,
+	const struct shared_mem_slot *),
+    int (*emulated_page_read_raw)(void *emulated_udata, uint64_t eraseblock_idx,
+	uint64_t page_idx, struct shared_mem_slot *),
+    void *emulated_udata)
 {
 	int ret;
 	/* Any NAND chip I've seen or searched for had either 512 bytes per
@@ -430,6 +435,7 @@ int proxy_device_open_emulated(size_t flash_total_size,
 	state->on_emulated_proxy_page_pipeline_write_done =
 	    on_emulated_proxy_page_pipeline_write_done;
 	state->emulated_page_read_raw = emulated_page_read_raw;
+	state->emulated_udata = emulated_udata;
 	state->write = emulated_proxy_device_write;
 	state->read = emulated_proxy_device_read;
 	state->pwrite = emulated_proxy_device_write_with_offset;
