@@ -56,7 +56,7 @@ static int proxy_device_fill_mtd_info(size_t flash_total_size,
 		return -EINVAL;
 
 	/* Emulated device has no "backing" MTD, set to -1 (0xFFFFFFFF) */
-	p->backend_mtd_index = 0xFFFFFFFF;
+	p->backing_mtd_index = 0xFFFFFFFF;
 
 	p->flash_page_size = page_data_size + page_oob_size;
 	p->flash_oob_size = page_oob_size;

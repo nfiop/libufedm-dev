@@ -12,7 +12,7 @@
 
 /* Struct definitions for ioctl ops */
 struct proxy_mtd_info {
-	u32 backend_mtd_index;
+	u32 backing_mtd_index;
 	u16 flash_page_size;   /* Should be the entire page size of a NAND flash
 				* chip, including ECC bytes, bad block marker
 				* and other misc bytes which are not intended
@@ -25,7 +25,7 @@ struct proxy_mtd_info {
 	u32 flash_pages_per_sector_cnt; // Page count per erase sector (known
 					// also as eraseblock)
 
-	// Size of erase sector, normally set to MTD "backend->erasesize"
+	// Size of erase sector, normally set to MTD "backing->erasesize"
 	u32 flash_erase_sector_size;
 
 	u64 flash_size;			// Total size of flash device
@@ -100,6 +100,28 @@ struct proxy_register_eventfd {
 struct proxy_unregister_eventfd {
 	u8 type;
 	u32 slot_idx;
+};
+
+struct proxy_mtd_attach_desc {
+	u32 backing_mtd_index;
+	u32 new_proxy_dev_index;
+};
+
+struct proxy_mtd_index_desc {
+	u32 proxy_dev_index;
+};
+
+struct proxy_virtual_nand_device_desc {
+	struct proxy_mtd_index_desc new_index;
+	u64 page_data_size;
+	u64 page_oob_size;
+	u64 pages_per_block;
+	u64 blocks_cnt;
+};
+struct indexed_proxy_mtd_info {
+	u32 proxy_mtd_index;
+
+	struct proxy_mtd_info info;
 };
 
 #endif
