@@ -10,6 +10,15 @@
 #include "linux-proxy-mtd/proxy_queue.h"
 #include "linux-proxy-mtd/shared_mem.h"
 
+struct uapi_nand_memory_organization {
+	u32 bits_per_cell;
+	u32 page_datasize;
+	u32 page_oobsize;
+	u32 pages_per_eraseblock;
+	u32 eraseblocks_cnt;
+	u32 max_bad_eraseblocks_cnt;
+};
+
 /* Struct definitions for ioctl ops */
 struct proxy_mtd_info {
 	u32 backing_mtd_index;
@@ -113,10 +122,7 @@ struct proxy_mtd_index_desc {
 
 struct proxy_virtual_nand_device_desc {
 	struct proxy_mtd_index_desc new_index;
-	u64 page_data_size;
-	u64 page_oob_size;
-	u64 pages_per_block;
-	u64 blocks_cnt;
+	struct uapi_nand_memory_organization memorg;
 };
 struct indexed_proxy_mtd_info {
 	u32 proxy_mtd_index;
