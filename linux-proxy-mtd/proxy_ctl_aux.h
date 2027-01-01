@@ -53,9 +53,7 @@ struct proxy_ctl_event {
 	u32 proxy_index;
 	u32 type; /* enum proxy_ctl_event_type */
 
-	/* For all current types - offset in bytes of the start of the
-	 * eraseblock, from the start of the MTD.
-	 */
+	/* For all current types - a block index from the start of the MTD. */
 	u64 arg;
 };
 
