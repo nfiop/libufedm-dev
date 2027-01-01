@@ -26,7 +26,12 @@
 enum proxy_ctl_event_type {
 	PROXY_CTL_EVENT_TYPE_UNKNOWN = 0,
 
-	/* Reserved for virtual proxy MTDs, not being sent yet */
+	/* For proxy MTDs with real backing, it's only for approving or not
+	 * of an erase request, while the kernel is instructed to erase the
+	 * block.
+	 * For virtual proxy MTDs, userspace actually needs to erase the block
+	 * on its own.
+	 */
 	PROXY_CTL_EVENT_TYPE_ERASE_BLOCK = 1,
 
 	/* Userspace should remember that the block is bad */
@@ -36,6 +41,11 @@ enum proxy_ctl_event_type {
 	 * if it is good.
 	 */
 	PROXY_CTL_EVENT_TYPE_IS_BLOCK_BAD = 3,
+};
+
+enum proxy_ctl_block_erasure_result {
+	PROXY_CTL_BLOCK_ERASURE_RESULT_OK = 0,
+	PROXY_CTL_BLOCK_ERASURE_RESULT_FAILED = 1,
 };
 
 struct proxy_ctl_event {
