@@ -224,22 +224,22 @@ int proxy_device_open(const char *path, struct proxy_device_state *state)
 	ret = ioctl(state->fd, PROXY_IOC_GET_SHM_INFO, &state->shm_info);
 	if (ret < 0) {
 		ret = -errno;
-		goto exit;
+		goto close_fd;
 	}
 
 	ret = ioctl(state->fd, PROXY_IOC_GET_MTD_INFO, &state->mtd_info);
 	if (ret < 0) {
 		ret = -errno;
-		goto exit;
+		goto close_fd;
 	}
 
 	state->shared_mem_buf_mmap_size = state->shm_info.total_buf_size;
 	state->shared_mem_buf = mmap(NULL, state->shared_mem_buf_mmap_size,
 	    PROT_READ | PROT_WRITE, MAP_SHARED, state->fd, 0);
 
-	if (state->shared_mem_buf == NULL) {
-		ret = -EFAULT;
-		goto exit;
+	if (state->shared_mem_buf == MAP_FAILED) {
+		ret = -errno;
+		goto close_fd;
 	}
 
 	state->write = linux_proxy_device_write;
@@ -249,7 +249,8 @@ int proxy_device_open(const char *path, struct proxy_device_state *state)
 	state->seek = linux_proxy_device_seek;
 
 	return 0;
-
+close_fd:
+	close(state->fd);
 exit:
 	return ret;
 }
